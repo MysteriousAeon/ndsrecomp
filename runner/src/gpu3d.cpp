@@ -121,10 +121,16 @@ void compute_submit_readback() {
     // Order the compute shader's image stores before queuing the low-resolution
     // texture copy into its pixel-pack buffer.
     glMemoryBarrier(GL_TEXTURE_UPDATE_BARRIER_BIT);
+    bool failed =
+        compute_gl_stage_failed("glMemoryBarrier before frame readback");
+
     renderer.PrepareCaptureFrame();
     g_compute_rendered_frame = false;
-    const bool failed =
-        compute_gl_stage_failed("frame render/readback submit");
+
+    const auto& compute_renderer =
+        static_cast<const melonDS::ComputeRenderer&>(renderer);
+    failed |= compute_renderer.CaptureFrameHadGLError();
+    failed |= compute_gl_stage_failed("frame render/readback submit");
     if (profiling()) {
         profile_add(g_gpu3d_profile.compute_submit_ns, start);
         profile_add(g_gpu3d_profile.compute_sync_ns, start);

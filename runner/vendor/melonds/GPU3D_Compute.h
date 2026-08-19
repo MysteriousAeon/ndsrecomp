@@ -54,6 +54,10 @@ public:
 
     void SetupAccelFrame() override;
     void PrepareCaptureFrame() override;
+    [[nodiscard]] bool CaptureFrameHadGLError() const noexcept
+    {
+        return CaptureFrameGLError;
+    }
 
     void BindOutputTexture(int buffer) override;
     [[nodiscard]] GLuint GetLowResTexture() const noexcept
@@ -106,6 +110,8 @@ private:
     GLuint BinResultMemory;
     GLuint RenderPolygonMemory;
     GLuint WorkDescMemory;
+
+    bool CaptureFrameGLError = false;
 
     enum
     {

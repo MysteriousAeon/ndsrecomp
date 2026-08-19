@@ -1139,9 +1139,34 @@ void ComputeRenderer::SetupAccelFrame()
 
 void ComputeRenderer::PrepareCaptureFrame()
 {
+    CaptureFrameGLError = false;
+
     glBindBuffer(GL_PIXEL_PACK_BUFFER, PixelBuffer);
+    if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+    {
+        std::fprintf(stderr,
+                     "[gpu3d] compute glBindBuffer(GL_PIXEL_PACK_BUFFER) GL error: 0x%04X\n",
+                     static_cast<unsigned>(error));
+        CaptureFrameGLError = true;
+    }
+
     glBindTexture(GL_TEXTURE_2D, LowResFramebuffer);
+    if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+    {
+        std::fprintf(stderr,
+                     "[gpu3d] compute glBindTexture(LowResFramebuffer) GL error: 0x%04X\n",
+                     static_cast<unsigned>(error));
+        CaptureFrameGLError = true;
+    }
+
     glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA_INTEGER, GL_UNSIGNED_BYTE, nullptr);
+    if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+    {
+        std::fprintf(stderr,
+                     "[gpu3d] compute glGetTexImage(LowResFramebuffer) GL error: 0x%04X\n",
+                     static_cast<unsigned>(error));
+        CaptureFrameGLError = true;
+    }
 }
 
 void ComputeRenderer::BindOutputTexture(int buffer)
