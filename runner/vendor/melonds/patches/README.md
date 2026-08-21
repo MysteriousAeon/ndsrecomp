@@ -369,3 +369,17 @@ compute renderer's -- logged an error while behaving correctly. Also adds
 the missing trailing newline at end of file.
 
 No behaviour change beyond the log line.
+
+## 0014-gpu3d-compute-texture-size-uniform.patch
+
+`src/GPU3D_Compute.cpp`: updates `UniformIdxTextureSize` only for variants
+that actually sample a texture (`Texture != 0 && BlendMode != 4`). The
+compute renderer previously updated that uniform for every variant, including
+the shadow-mask path, which does not sample texture data. On affected Intel
+OpenGL drivers this produced `GL_INVALID_OPERATION`; limiting the update to
+texture-using variants avoids that driver error while preserving the existing
+state setup for sampled-texture variants.
+
+This is an ndsrecomp-local correction. Upstream melonDS `master` at
+`d3cd6164deb1f217d4b262d18af3ef9b97e536c8` retains the unconditional update;
+no equivalent upstream commit exists as of 2026-08-21.
